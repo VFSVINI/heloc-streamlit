@@ -164,7 +164,7 @@ Com a entrada padrão do app, o modelo devolve cerca de 69% de probabilidade de 
 Registrados aqui de propósito, para o projeto ser lido com honestidade:
 
 - **O código de treino do repositório não reproduz o modelo salvo.** O `random_forest_model.pkl` foi treinado com valores **crus** (sem `StandardScaler`) e **mantendo os códigos especiais** (como `-9`), ao contrário de `preprocessing.py`, que troca `-9` por ausente, preenche pela mediana e padroniza. Além disso, `model_training.py` não grava o modelo. O `.pkl` foi gerado fora dos scripts versionados.
-- **A aplicação está coerente com o modelo.** Como o modelo espera valores crus, o `main.py` fazer a previsão direto com os valores dos controles é o correto. A ordem dos 23 controles também bate com a ordem das colunas do treino.
+- **A aplicação está coerente com o modelo.** Como o modelo espera valores crus, enviar a ele direto os valores dos controles, como o `main.py` faz, é o correto. A ordem dos 23 controles também bate com a ordem das colunas do treino.
 - **Nomes de colunas.** O modelo foi treinado com um `DataFrame` cujas colunas têm os nomes do dataset do Hugging Face (`estimate_of_risk`, `months_since_first_trade`...). O app envia uma lista sem nomes, o que funciona, mas pode gerar um aviso do scikit-learn.
 - **Dependências incompletas.** O `requirements.txt` cobre só a aplicação. Para rodar EDA e treino, instale também `datasets`, `matplotlib` e `seaborn`.
 - **Modelo acoplado à versão do scikit-learn.** Arquivos `.pkl` dependem da versão da biblioteca que os gerou. Versões muito diferentes podem falhar ao carregar ou emitir avisos.
