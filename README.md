@@ -145,19 +145,34 @@ X_train, X_test, y_train, y_test = preprocess_data(df)
 train_and_evaluate_model(X_train, X_test, y_train, y_test)
 ```
 
+## O que o modelo salvo contém
+
+Verificado abrindo o `random_forest_model.pkl` (scikit-learn 1.9, ambiente isolado):
+
+| Característica | Valor |
+|---|---|
+| Algoritmo | `RandomForestClassifier` com 100 árvores |
+| Variáveis de entrada | 23 (as mesmas do formulário, na mesma ordem) |
+| Classes | `0` (baixo risco) e `1` (alto risco) |
+| Escala dos valores | **Crua**: os cortes das árvores estão nas unidades originais (por exemplo, `ExternalRiskEstimate` entre 22,5 e 92,5 e `MSinceOldestTradeOpen` até 700,5) |
+| Códigos especiais | **Mantidos**: há cortes negativos (como -8,5 e -4,5), que indicam que valores como `-9` estavam nos dados de treino |
+
+Com a entrada padrão do app, o modelo devolve cerca de 69% de probabilidade de alto risco.
+
 ## Pontos de atenção
 
 Registrados aqui de propósito, para o projeto ser lido com honestidade:
 
-- **Padronização no treino, valores crus na aplicação.** O pré-processamento aplica `StandardScaler`, mas `main.py` entrega ao modelo os valores brutos dos controles, e o scaler não é salvo em lugar nenhum do repositório. Se o modelo foi treinado com dados padronizados, as previsões do app podem ficar distorcidas. Vale confirmar como o `.pkl` foi gerado.
-- **O modelo não é produzido por este código.** `model_training.py` treina e avalia, mas não grava o modelo. O `random_forest_model.pkl` foi gerado fora dos scripts versionados.
+- **O código de treino do repositório não reproduz o modelo salvo.** O `random_forest_model.pkl` foi treinado com valores **crus** (sem `StandardScaler`) e **mantendo os códigos especiais** (como `-9`), ao contrário de `preprocessing.py`, que troca `-9` por ausente, preenche pela mediana e padroniza. Além disso, `model_training.py` não grava o modelo. O `.pkl` foi gerado fora dos scripts versionados.
+- **A aplicação está coerente com o modelo.** Como o modelo espera valores crus, o `main.py` fazer a previsão direto com os valores dos controles é o correto. A ordem dos 23 controles também bate com a ordem das colunas do treino.
+- **Nomes de colunas.** O modelo foi treinado com um `DataFrame` cujas colunas têm os nomes do dataset do Hugging Face (`estimate_of_risk`, `months_since_first_trade`...). O app envia uma lista sem nomes, o que funciona, mas pode gerar um aviso do scikit-learn.
 - **Dependências incompletas.** O `requirements.txt` cobre só a aplicação. Para rodar EDA e treino, instale também `datasets`, `matplotlib` e `seaborn`.
 - **Modelo acoplado à versão do scikit-learn.** Arquivos `.pkl` dependem da versão da biblioteca que os gerou. Versões muito diferentes podem falhar ao carregar ou emitir avisos.
 - **Sem métricas publicadas.** O relatório de classificação é impresso no treino, mas os resultados não estão registrados aqui.
 
 ## Próximos passos
 
-- Salvar **scaler e modelo juntos** em um `Pipeline` do scikit-learn, para treino e aplicação usarem exatamente a mesma transformação.
+- Versionar o **script que de fato gerou o modelo** (valores crus, códigos especiais mantidos), ou refazer o treino com `preprocessing.py` e salvar tudo em um `Pipeline` do scikit-learn, para treino e aplicação usarem exatamente a mesma transformação.
 - Criar um script único de treino que **grave o modelo** e registre as métricas (incluindo ROC-AUC).
 - Mostrar a **importância das variáveis** (`feature_importances_` ou SHAP) para explicar cada previsão, que é o espírito do desafio de origem do HELOC.
 - Completar o `requirements.txt` e fixar as versões.
